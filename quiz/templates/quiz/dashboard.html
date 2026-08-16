@@ -1,0 +1,179 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Dashboard - Quiz Portal{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Section -->
+<div class="mb-10 rounded-3xl border border-primary/20 bg-white/5 p-8 backdrop-blur">
+    <h1 class="mb-3 text-4xl font-extrabold tracking-tight text-primary">
+        Welcome, {{ participant.name }}
+    </h1>
+
+    <p class="text-muted text-lg leading-7">
+        {{ participant.institution }}
+        <span class="mx-2">•</span>
+        Class {{ participant.classroom }}
+        <span class="mx-2">•</span>
+        {{ participant.gender }}, {{ participant.age }} years old
+    </p>
+</div>
+
+<!-- Stats -->
+<div class="mb-10 grid gap-6 md:grid-cols-2">
+
+    <div class="rounded-2xl border border-primary/20 bg-white/5 p-6">
+
+        <div class="text-4xl font-extrabold text-primary">
+            {{ total_attempts }}
+        </div>
+
+        <p class="mt-2 text-sm uppercase tracking-wider text-muted">
+            Quizzes Played
+        </p>
+
+    </div>
+
+    <div class="rounded-2xl border border-primary/20 bg-white/5 p-6">
+
+        <div class="text-4xl font-extrabold text-secondary">
+            {{ avg_score }}
+        </div>
+
+        <p class="mt-2 text-sm uppercase tracking-wider text-muted">
+            Average Score
+        </p>
+
+    </div>
+
+</div>
+
+<!-- Quiz Section -->
+
+<div class="mb-6 flex items-center justify-between">
+
+    <h2 class="text-3xl font-bold">
+        Available Quizzes
+    </h2>
+
+</div>
+
+<div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+
+{% for item in quiz_data %}
+
+<div class="flex flex-col rounded-2xl border border-primary/20 bg-white/5 p-6">
+
+    <div>
+
+        <h3 class="mb-3 text-2xl font-bold text-textmain">
+            {{ item.quiz.title }}
+        </h3>
+
+        <p class="mb-6 text-sm leading-6 text-muted">
+            {{ item.quiz.description }}
+        </p>
+
+    </div>
+
+    <div class="space-y-2 text-sm">
+
+        <div class="flex justify-between">
+
+            <span class="text-muted">
+                Questions
+            </span>
+
+            <span class="font-semibold text-textmain">
+                {{ item.total_questions }}
+            </span>
+
+        </div>
+
+        {% if item.has_taken %}
+
+        <div class="flex justify-between">
+
+            <span class="text-muted">
+                Best Score
+            </span>
+
+            <span class="font-bold text-success">
+                {{ item.best_score }}/{{ item.total_questions }}
+            </span>
+
+        </div>
+
+        <div class="flex justify-between">
+
+            <span class="text-muted">
+                Rank
+            </span>
+
+            <span class="font-bold text-secondary">
+                #{{ item.position }}
+            </span>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="mt-8 flex items-center justify-between">
+
+        {% if item.has_taken %}
+
+            <span class="rounded-full bg-success/20 px-4 py-1 text-sm font-semibold text-success">
+                Taken
+            </span>
+
+            <a href="{% url 'quiz:take_quiz' item.quiz.id %}"
+               class="rounded-xl bg-primary px-5 py-2 font-semibold text-white hover:bg-violet-700">
+                Retake
+            </a>
+
+        {% else %}
+
+            <span class="rounded-full bg-secondary/20 px-4 py-1 text-sm font-semibold text-secondary">
+                New
+            </span>
+
+            <a href="{% url 'quiz:take_quiz' item.quiz.id %}"
+               class="rounded-xl bg-primary px-5 py-2 font-semibold text-white hover:bg-violet-700">
+                Start Quiz
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% empty %}
+
+<div class="col-span-full rounded-3xl border border-primary/20 bg-white/5 p-12 text-center">
+
+    <p class="mb-6 text-lg text-muted">
+        No quizzes have been created yet. Please check back later!
+    </p>
+
+    {% if user.is_staff %}
+
+    <a href="/admin/quiz/quiz/add/"
+       target="_blank"
+       class="inline-flex rounded-xl bg-secondary px-6 py-3 font-semibold text-white hover:opacity-90">
+
+        Add a Quiz
+
+    </a>
+
+    {% endif %}
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Login - Quiz Portal{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto flex max-w-md justify-center">
+
+    <div class="w-full rounded-3xl border border-primary/20 bg-white/5 p-8 shadow-xl">
+
+        <div class="mb-8 text-center">
+
+            <h1 class="text-4xl font-extrabold text-primary">
+                Welcome Back
+            </h1>
+
+            <p class="mt-3 text-sm leading-6 text-muted">
+                Log in to your participant account to take quizzes and track your leaderboard ranking.
+            </p>
+
+        </div>
+
+        <form method="POST" action="{% url 'quiz:login' %}" class="space-y-6">
+
+            {% csrf_token %}
+
+            <div>
+
+                <label for="id_username"
+                       class="mb-2 block text-sm font-semibold text-textmain">
+                    Username or Email
+                </label>
+
+                <input
+                    type="text"
+                    name="username"
+                    id="id_username"
+                    autofocus
+                    required
+                    placeholder="Enter username or email"
+                    class="w-full rounded-xl border border-primary/30 bg-background px-4 py-3 text-textmain placeholder:text-muted outline-none focus:border-primary"
+                >
+
+            </div>
+
+            <div>
+
+                <label for="id_password"
+                       class="mb-2 block text-sm font-semibold text-textmain">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    id="id_password"
+                    required
+                    placeholder="Enter password"
+                    class="w-full rounded-xl border border-primary/30 bg-background px-4 py-3 text-textmain placeholder:text-muted outline-none focus:border-primary"
+                >
+
+            </div>
+
+            <button
+                type="submit"
+                class="w-full rounded-xl bg-primary py-3 font-semibold text-white transition-colors hover:bg-violet-700">
+
+                Login
+
+            </button>
+
+        </form>
+
+        <div class="mt-8 border-t border-primary/20 pt-6 text-center text-sm text-muted">
+
+            Don't have an account?
+
+            <a href="{% url 'quiz:register' %}"
+               class="ml-1 font-semibold text-secondary hover:underline">
+
+                Register here
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

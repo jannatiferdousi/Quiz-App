@@ -1,0 +1,197 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Profile Settings - Quiz Portal{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-3xl">
+
+    <div class="rounded-3xl border border-primary/20 bg-white/5 p-8">
+
+        <div class="mb-8">
+
+            <h1 class="text-4xl font-extrabold text-primary">
+                Profile Settings
+            </h1>
+
+            <p class="mt-2 text-muted">
+                Manage your participant profile information.
+            </p>
+
+        </div>
+
+        <form method="POST" action="{% url 'quiz:profile' %}" class="space-y-6">
+
+            {% csrf_token %}
+
+            <div class="grid gap-6 md:grid-cols-2">
+
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-textmain">
+                        Username
+                    </label>
+
+                    {{ form.username }}
+
+                    {% if form.username.errors %}
+                        <div class="mt-2 text-sm text-danger">
+                            {{ form.username.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-textmain">
+                        Email Address
+                    </label>
+
+                    {{ form.email }}
+
+                    {% if form.email.errors %}
+                        <div class="mt-2 text-sm text-danger">
+                            {{ form.email.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-textmain">
+                        Full Name
+                    </label>
+
+                    {{ form.name }}
+
+                    {% if form.name.errors %}
+                        <div class="mt-2 text-sm text-danger">
+                            {{ form.name.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-textmain">
+                        Class
+                    </label>
+
+                    {{ form.classroom }}
+
+                    {% if form.classroom.errors %}
+                        <div class="mt-2 text-sm text-danger">
+                            {{ form.classroom.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-textmain">
+                        Age
+                    </label>
+
+                    {{ form.age }}
+
+                    {% if form.age.errors %}
+                        <div class="mt-2 text-sm text-danger">
+                            {{ form.age.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-textmain">
+                        Gender
+                    </label>
+
+                    {{ form.gender }}
+
+                    {% if form.gender.errors %}
+                        <div class="mt-2 text-sm text-danger">
+                            {{ form.gender.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="mb-2 block text-sm font-semibold text-textmain">
+                        Institution
+                    </label>
+
+                    {{ form.institution }}
+
+                    {% if form.institution.errors %}
+                        <div class="mt-2 text-sm text-danger">
+                            {{ form.institution.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <div class="border-t border-primary/20 pt-8">
+
+                <h2 class="mb-6 text-xl font-bold text-primary">
+                    Change Password
+                </h2>
+
+                <div class="grid gap-6 md:grid-cols-2">
+
+                    <div>
+
+                        <label class="mb-2 block text-sm font-semibold text-textmain">
+                            New Password
+                        </label>
+
+                        {{ form.new_password }}
+
+                        {% if form.new_password.errors %}
+                            <div class="mt-2 text-sm text-danger">
+                                {{ form.new_password.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                    <div>
+
+                        <label class="mb-2 block text-sm font-semibold text-textmain">
+                            Confirm Password
+                        </label>
+
+                        {{ form.confirm_password }}
+
+                        {% if form.confirm_password.errors %}
+                            <div class="mt-2 text-sm text-danger">
+                                {{ form.confirm_password.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% if form.non_field_errors %}
+
+            <div class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-danger">
+
+                {{ form.non_field_errors }}
+
+            </div>
+
+            {% endif %}
+
+            <button
+                type="submit"
+                class="w-full rounded-xl bg-primary py-3 font-semibold text-white transition-colors hover:bg-violet-700">
+
+                Save Profile Settings
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

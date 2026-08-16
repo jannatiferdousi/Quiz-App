@@ -1,0 +1,201 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Leaderboard - Quiz Portal{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+
+<div class="mb-8 rounded-3xl border border-primary/20 bg-white/5 p-8">
+
+    <h1 class="mb-6 text-4xl font-extrabold text-primary">
+        Leaderboard Standings
+    </h1>
+
+    <div class="flex flex-wrap items-center gap-3">
+
+        <span class="text-sm font-semibold text-muted">
+            Filter:
+        </span>
+
+        <a href="{% url 'quiz:leaderboard' %}"
+           class="rounded-xl px-4 py-2 text-sm font-medium transition-colors {% if not selected_quiz %}bg-primary text-white{% else %}bg-white/5 text-muted hover:bg-primary/20{% endif %}">
+            All Quizzes
+        </a>
+
+        {% for quiz in quizzes %}
+
+        <a href="{% url 'quiz:quiz_leaderboard' quiz.id %}"
+           class="rounded-xl px-4 py-2 text-sm font-medium transition-colors {% if selected_quiz == quiz %}bg-primary text-white{% else %}bg-white/5 text-muted hover:bg-primary/20{% endif %}">
+            {{ quiz.title }}
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<!-- Table -->
+
+<div class="overflow-hidden rounded-3xl border border-primary/20 bg-white/5">
+
+    <div class="border-b border-primary/20 px-6 py-5">
+
+        <h2 class="text-2xl font-bold">
+
+            {% if selected_quiz %}
+                {{ selected_quiz.title }} Standings
+            {% else %}
+                Recent Top Scores
+            {% endif %}
+
+        </h2>
+
+    </div>
+
+    <div class="overflow-x-auto">
+
+        <table class="min-w-full">
+
+            <thead class="border-b border-primary/20 bg-primary/10">
+
+                <tr class="text-left text-sm uppercase tracking-wide text-muted">
+
+                    <th class="px-6 py-4 w-20">
+                        Rank
+                    </th>
+
+                    <th class="px-6 py-4">
+                        Participant
+                    </th>
+
+                    <th class="px-6 py-4">
+                        Institution
+                    </th>
+
+                    <th class="px-6 py-4">
+                        Class
+                    </th>
+
+                    {% if not selected_quiz %}
+
+                    <th class="px-6 py-4">
+                        Quiz
+                    </th>
+
+                    {% endif %}
+
+                    <th class="px-6 py-4 text-right">
+                        Score
+                    </th>
+
+                    <th class="px-6 py-4">
+                        Date
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for entry in attempts %}
+
+                <tr class="border-b border-primary/10 {% if entry.participant.user == request.user %}bg-primary/10{% endif %}">
+
+                    <td class="px-6 py-5">
+
+                        {% if forloop.counter == 1 %}
+                            <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-yellow-500 font-bold text-black">
+                                {{ forloop.counter }}
+                            </span>
+
+                        {% elif forloop.counter == 2 %}
+
+                            <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-300 font-bold text-black">
+                                {{ forloop.counter }}
+                            </span>
+
+                        {% elif forloop.counter == 3 %}
+
+                            <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 font-bold text-black">
+                                {{ forloop.counter }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary/20 font-semibold text-primary">
+                                {{ forloop.counter }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td class="px-6 py-5">
+
+                        <div class="font-semibold text-textmain">
+                            {{ entry.participant.name }}
+                        </div>
+
+                        <div class="mt-1 text-sm text-muted">
+                            @{{ entry.participant.user.username }}
+                        </div>
+
+                    </td>
+
+                    <td class="px-6 py-5 text-muted">
+                        {{ entry.participant.institution }}
+                    </td>
+
+                    <td class="px-6 py-5">
+                        {{ entry.participant.classroom }}
+                    </td>
+
+                    {% if not selected_quiz %}
+
+                    <td class="px-6 py-5 font-medium">
+                        {{ entry.quiz.title }}
+                    </td>
+
+                    {% endif %}
+
+                    <td class="px-6 py-5 text-right font-bold text-success">
+
+                        {{ entry.score }} / {{ entry.total_questions }}
+
+                    </td>
+
+                    <td class="px-6 py-5 text-sm text-muted">
+
+                        {{ entry.completed_at|date:"M d, Y h:i A" }}
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="{% if selected_quiz %}6{% else %}7{% endif %}"
+                        class="px-6 py-20 text-center text-lg text-muted">
+
+                        No attempts recorded yet. Be the first to try!
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

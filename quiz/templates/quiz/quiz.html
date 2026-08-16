@@ -1,0 +1,207 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Taking Quiz: {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl">
+
+    <div class="rounded-3xl border border-primary/20 bg-white/5 p-8">
+
+        <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <h1 class="text-3xl font-bold text-primary">
+                {{ quiz.title }}
+            </h1>
+
+            <span id="questionCounter"
+                  class="rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-muted">
+                Question 1 of {{ questions|length }}
+            </span>
+        </div>
+
+        <div class="mb-8 h-3 overflow-hidden rounded-full bg-white/10">
+            <div id="progressBar"
+                 class="h-full rounded-full bg-primary transition-all duration-200"
+                 style="width:0%;">
+            </div>
+        </div>
+
+        <form method="POST" id="quizForm">
+            {% csrf_token %}
+
+            {% for q in questions %}
+
+            <div class="quiz-question-card {% if not forloop.first %}hidden{% endif %}"
+                 data-index="{{ forloop.counter0 }}">
+
+                <div class="rounded-2xl border border-primary/20 bg-background p-6">
+
+                    <h2 class="mb-6 text-xl font-bold leading-8 text-textmain">
+                        {{ forloop.counter }}. {{ q.question }}
+                    </h2>
+
+                    <div class="space-y-4">
+
+                        {% for opt in q.options %}
+
+                        <label for="opt_{{ opt.id }}"
+                               class="flex cursor-pointer items-center gap-4 rounded-xl border border-primary/20 bg-white/5 p-4 hover:border-primary">
+
+                            <input
+                                type="radio"
+                                name="question_{{ q.id }}"
+                                id="opt_{{ opt.id }}"
+                                value="{{ opt.id }}"
+                                required
+                                class="h-5 w-5 accent-violet-600">
+
+                            <span class="text-textmain">
+                                {{ opt.option }}
+                            </span>
+
+                        </label>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            <div class="mt-8 flex items-center justify-between">
+
+                <button
+                    type="button"
+                    id="prevBtn"
+                    class="hidden rounded-xl border border-primary/20 px-6 py-3 font-semibold text-textmain hover:bg-primary/10">
+
+                    Previous
+
+                </button>
+
+                <div class="ml-auto flex gap-3">
+
+                    <button
+                        type="button"
+                        id="nextBtn"
+                        class="rounded-xl bg-primary px-8 py-3 font-semibold text-white hover:bg-violet-700">
+
+                        Next
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        id="submitBtn"
+                        class="hidden rounded-xl bg-secondary px-8 py-3 font-semibold text-white hover:opacity-90">
+
+                        Submit Quiz
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const cards = document.querySelectorAll('.quiz-question-card');
+    const totalQuestions = cards.length;
+    let currentIndex = 0;
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const counter = document.getElementById('questionCounter');
+    const progressBar = document.getElementById('progressBar');
+
+    function updateUI() {
+
+        cards.forEach((card, idx) => {
+            if (idx === currentIndex) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+
+        counter.textContent = `Question ${currentIndex + 1} of ${totalQuestions}`;
+
+        progressBar.style.width =
+            `${((currentIndex + 1) / totalQuestions) * 100}%`;
+
+        if (currentIndex === 0) {
+            prevBtn.classList.add('hidden');
+        } else {
+            prevBtn.classList.remove('hidden');
+        }
+
+        if (currentIndex === totalQuestions - 1) {
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+        } else {
+            nextBtn.classList.remove('hidden');
+            submitBtn.classList.add('hidden');
+        }
+    }
+
+    updateUI();
+
+    nextBtn.addEventListener('click', function () {
+
+        const currentCard = cards[currentIndex];
+
+        const answered = currentCard.querySelector(
+            'input[type="radio"]:checked'
+        );
+
+        if (!answered) {
+            alert('Please select an option before moving to the next question.');
+            return;
+        }
+
+        if (currentIndex < totalQuestions - 1) {
+            currentIndex++;
+            updateUI();
+        }
+
+    });
+
+    prevBtn.addEventListener('click', function () {
+
+        if (currentIndex > 0) {
+            currentIndex--;
+            updateUI();
+        }
+
+    });
+
+    document.getElementById('quizForm').addEventListener('submit', function (e) {
+
+        const currentCard = cards[currentIndex];
+
+        const answered = currentCard.querySelector(
+            'input[type="radio"]:checked'
+        );
+
+        if (!answered) {
+            e.preventDefault();
+            alert('Please select an option before submitting the quiz.');
+        }
+
+    });
+
+});
+</script>
+{% endblock %}

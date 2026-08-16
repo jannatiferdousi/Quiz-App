@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Quiz Portal{% endblock %}</title>
+    <meta name="description" content="An interactive, premium Quiz Portal for testing and ranking your skills.">
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        outfit: ["Outfit", "sans-serif"]
+                    },
+                    colors: {
+                        background: "#0F0A1F",
+                        primary: "#7C3AED",
+                        secondary: "#F97316",
+                        success: "#10B981",
+                        danger: "#EF4444",
+                        textmain: "#F5F3FF",
+                        muted: "#A78BFA"
+                    }
+                }
+            }
+        }
+    </script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-background text-textmain font-outfit min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 border-b border-primary/20 bg-background/90 backdrop-blur">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+
+            <a href="{% url 'quiz:dashboard' %}"
+               class="text-2xl font-bold tracking-wide text-primary">
+                QuizPortal
+            </a>
+
+            <nav class="flex items-center gap-3">
+
+                {% if user.is_authenticated %}
+
+                    <a href="{% url 'quiz:dashboard' %}"
+                       class="px-4 py-2 rounded-lg text-muted hover:text-white hover:bg-primary/20 transition-colors">
+                        Dashboard
+                    </a>
+
+                    <a href="{% url 'quiz:leaderboard' %}"
+                       class="px-4 py-2 rounded-lg text-muted hover:text-white hover:bg-primary/20 transition-colors">
+                        Leaderboard
+                    </a>
+
+                    <a href="{% url 'quiz:profile' %}"
+                       class="px-4 py-2 rounded-lg text-muted hover:text-white hover:bg-primary/20 transition-colors">
+                        Profile
+                    </a>
+
+                    {% if user.is_staff %}
+                    <a href="/admin/"
+                       target="_blank"
+                       class="px-4 py-2 rounded-lg bg-secondary text-white font-medium hover:opacity-90">
+                        Admin
+                    </a>
+                    {% endif %}
+
+                    <span class="px-3 text-sm font-semibold text-textmain">
+                        Hi, {{ user.username }}
+                    </span>
+
+                    <a href="{% url 'quiz:logout' %}"
+                       class="px-4 py-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20">
+                        Logout
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'quiz:login' %}"
+                       class="px-4 py-2 rounded-lg text-muted hover:text-white">
+                        Login
+                    </a>
+
+                    <a href="{% url 'quiz:register' %}"
+                       class="px-5 py-2 rounded-lg bg-primary text-white font-semibold hover:bg-violet-700">
+                        Register
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-8">
+
+        {% if messages %}
+        <div class="space-y-3 mb-8">
+
+            {% for message in messages %}
+
+            <div class="rounded-xl border border-primary/20 bg-primary/10 px-5 py-4 text-sm">
+                {{ message }}
+            </div>
+
+            {% endfor %}
+
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-primary/20 py-6">
+
+        <div class="max-w-7xl mx-auto px-6 text-center text-sm text-muted">
+
+            © 2026 QuizPortal · Built with Electric Violet Theme
+
+        </div>
+
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>
